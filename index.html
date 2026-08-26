@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>RAKIBx78 Ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#160c15;
+    --bg-1:#1f1220;
+    --bg-2:#2a1826;
+    --card:#251722;
+    --line: rgba(247,236,225,0.09);
+    --cream:#f7ece1;
+    --muted:#b79aa8;
+    --faint:#7a6472;
+    --rose:#ff7aa8;
+    --rose-dim: rgba(255,122,168,0.15);
+    --gold:#e8b975;
+    --gold-dim: rgba(232,185,117,0.16);
+    --lav:#c79bff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{ height:100%; height:100dvh; overscroll-behavior-y:contain; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 800px 500px at 20% -10%, rgba(255,122,168,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(232,185,117,0.08), transparent 60%),
+      var(--bg-0);
+    color:var(--cream);
+    font-family:'Hind Siliguri',sans-serif;
+    display:flex;
+    justify-content:center;
+    height:100vh;
+    height:100dvh;
+    overscroll-behavior:none;
+    overflow:hidden;
+  }
+  .app{ width:100%; max-width:760px; position:relative; height:100vh; height:100dvh; z-index:1; }
+  .screen{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    background:
+      radial-gradient(ellipse 500px 380px at 85% 8%, rgba(199,155,255,0.07), transparent 65%),
+      radial-gradient(ellipse 800px 500px at 20% -10%, rgba(255,122,168,0.11), transparent 60%),
+      radial-gradient(ellipse 700px 550px at 100% 5%, rgba(232,185,117,0.09), transparent 60%),
+      radial-gradient(ellipse 600px 500px at 0% 100%, rgba(255,122,168,0.05), transparent 60%),
+      var(--bg-0);
+  }
+
+  /* ================= SPLASH ================= */
+  #splash{
+    z-index:50;
+    align-items:center; justify-content:center;
+    background:
+      radial-gradient(ellipse 700px 500px at 50% 20%, rgba(255,122,168,0.14), transparent 65%),
+      var(--bg-0);
+    transition: opacity .6s ease, visibility .6s;
+  }
+  #splash.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .photo-wrap{
+    position:relative;
+    width:150px; height:150px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ring{
+    position:absolute; inset:-8px;
+    border-radius:50%;
+    background: conic-gradient(from 0deg, var(--rose), var(--gold), var(--rose));
+    animation: spin 3s linear infinite;
+    filter: blur(0.3px);
+  }
+  .ring::after{
+    content:'';
+    position:absolute; inset:5px;
+    border-radius:50%;
+    background:var(--bg-0);
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .photo{
+    position:relative; z-index:2;
+    width:132px; height:132px;
+    border-radius:50%;
+    object-fit:cover;
+    box-shadow: 0 0 40px rgba(255,122,168,0.25);
+    animation: pulse-photo 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse-photo{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.035); }
+  }
+
+  .hearts{ position:absolute; inset:0; overflow:visible; pointer-events:none; }
+  .heart{
+    position:absolute;
+    bottom:10px;
+    font-size:14px;
+    opacity:0;
+    animation: float-heart 3.4s ease-in infinite;
+    filter: drop-shadow(0 0 4px rgba(255,122,168,0.5));
+  }
+  @keyframes float-heart{
+    0%{ opacity:0; transform:translate(0,0) scale(0.5) rotate(0deg); }
+    15%{ opacity:0.9; }
+    80%{ opacity:0.5; }
+    100%{ opacity:0; transform:translate(var(--dx),-190px) scale(1.1) rotate(var(--rot)); }
+  }
+
+  .splash-brand{
+    margin-top:30px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:40px;
+    letter-spacing:0.05em;
+    background:linear-gradient(100deg, var(--gold), var(--rose) 60%, var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    transform: skewX(-6deg);
+    text-align:center;
+  }
+  .splash-brand span{ font-family:'Playfair Display',serif; font-style:italic; font-size:20px; -webkit-text-fill-color:var(--muted); margin-left:4px; }
+
+  .load-wrap{
+    margin-top:26px;
+    width:200px;
+    text-align:center;
+  }
+  .load-bar{
+    width:100%; height:3px; border-radius:3px;
+    background:rgba(247,236,225,0.08);
+    overflow:hidden;
+  }
+  .load-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--rose), var(--gold));
+    border-radius:3px;
+    transition:width .08s linear;
+  }
+  .load-pct{
+    margin-top:10px;
+    font-family:'Hind Siliguri',sans-serif;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--faint);
+  }
+
+  /* ================= DASHBOARD ================= */
+  #dashboard{ z-index:10; }
+  .dash-header{
+    padding:calc(20px + env(safe-area-inset-top)) 22px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-shrink:0;
+    border-bottom:1px solid var(--line);
+    background:rgba(31,18,32,0.55);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+  }
+  .dash-logo{ display:flex; align-items:baseline; gap:6px; }
+  .dash-logo .word{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:28px;
+    letter-spacing:0.04em;
+    background:linear-gradient(100deg, var(--gold), var(--rose) 65%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    transform: skewX(-6deg);
+    display:inline-block;
+    filter: drop-shadow(0 0 14px rgba(255,122,168,0.25));
+  }
+  .dash-logo .tag{ font-family:'Playfair Display',serif; font-style:italic; font-size:13px; color:var(--muted); }
+  .persona-btn{
+    width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line); background:none; color:var(--muted);
+    display:flex;align-items:center;justify-content:center; cursor:pointer; font-size:15px;
+  }
+  .persona-btn:hover{ border-color:var(--rose); color:var(--rose); }
+
+  .persona-panel{
+    display:none; gap:10px; padding:12px 22px; background:var(--bg-1);
+    border-bottom:1px solid var(--line);
+  }
+  .persona-panel.show{ display:flex; }
+  .persona-panel textarea{
+    flex:1; background:var(--card); border:1px solid var(--line); color:var(--cream);
+    border-radius:10px; padding:9px 12px; font-family:'Hind Siliguri',sans-serif; font-size:13px;
+    resize:vertical; outline:none;
+  }
+  .persona-panel textarea:focus{ border-color:var(--rose); }
+  .persona-panel button{
+    background:var(--rose-dim); color:var(--rose); border:1px solid rgba(255,122,168,0.3);
+    border-radius:10px; padding:0 16px; font-size:13px; cursor:pointer;
+  }
+
+  .dash-body{ flex:1; overflow-y:auto; overscroll-behavior:contain; padding:18px 22px 110px; }
+  .section-label{
+    font-family:'Hind Siliguri',sans-serif;
+    font-size:12px; color:var(--faint); letter-spacing:0.06em;
+    margin:18px 0 10px;
+  }
+  .section-label:first-child{ margin-top:0; }
+
+  .chat-card{
+    display:flex; align-items:center; gap:13px;
+    background:linear-gradient(155deg, rgba(37,23,34,0.9), rgba(37,23,34,0.65));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:13px 14px;
+    margin-bottom:10px;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.03);
+    transition:border-color .15s, transform .1s, box-shadow .15s;
+  }
+  .chat-card:active{ transform:scale(0.985); }
+  .chat-card:hover{ border-color:rgba(255,122,168,0.25); box-shadow:0 8px 22px rgba(255,122,168,0.12); }
+  .chat-avatar{
+    width:42px;height:42px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg, var(--rose-dim), var(--gold-dim));
+    border:1px solid rgba(255,122,168,0.2);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif; font-style:italic; color:var(--rose); font-size:15px;
+  }
+  .chat-info{ flex:1; min-width:0; }
+  .chat-title{ font-size:14.5px; font-weight:500; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-preview{ font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-time{ font-size:10.5px; color:var(--faint); flex-shrink:0; }
+
+  .empty-dash{
+    text-align:center; color:var(--faint); margin-top:70px; padding:0 30px;
+  }
+  .empty-dash .mark{ font-family:'Playfair Display',serif; font-style:italic; color:var(--muted); font-size:16px; margin-bottom:8px; }
+  .empty-dash p{ font-size:13px; line-height:1.7; }
+
+  .fab{
+    position:absolute; right:22px; bottom:26px; z-index:20;
+    width:58px; height:58px; border-radius:50%;
+    background:linear-gradient(135deg, var(--rose), var(--gold));
+    border:none; color:#26121c;
+    font-size:26px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 10px 28px rgba(255,122,168,0.4), 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.35);
+    cursor:pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .fab:active{ transform:scale(0.92); }
+
+  /* ================= CHAT ================= */
+  #chat{ z-index:30; transform:translateX(100%); transition: transform .32s cubic-bezier(.22,.9,.35,1); }
+  #chat.open{ transform:translateX(0); }
+
+  .chat-header{
+    padding:calc(16px + env(safe-area-inset-top)) 18px 16px;
+    display:flex; align-items:center; gap:12px;
+    border-bottom:1px solid var(--line); flex-shrink:0;
+    background:rgba(31,18,32,0.55);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+  }
+  .back-btn-outer{
+    width:38px; height:38px; border-radius:50%; padding:1.6px; flex-shrink:0;
+    background:linear-gradient(135deg, var(--rose), var(--gold));
+  }
+  .back-btn{
+    width:100%; height:100%; border-radius:50%; border:none; background:var(--card);
+    color:var(--rose); display:flex;align-items:center;justify-content:center; cursor:pointer; font-size:16px;
+    transition: transform .15s;
+  }
+  .back-btn:active{ transform:scale(0.9); }
+  .chat-header-info h2{ margin:0; font-size:15.5px; font-family:'Playfair Display',serif; font-weight:500; }
+  .chat-header-info p{ margin:2px 0 0; font-size:11px; color:var(--faint); }
+  .orb{
+    width:30px;height:30px;border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--rose), rgba(255,122,168,0.12) 65%);
+    position:relative; flex-shrink:0; margin-left:auto;
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+  .orb.thinking{ animation-duration:0.9s; }
+  @keyframes breathe{
+    0%,100%{ transform:scale(1); filter:brightness(1); }
+    50%{ transform:scale(1.1); filter:brightness(1.3); }
+  }
+
+  .stream{ flex:1; overflow-y:auto; overscroll-behavior:contain; padding:20px 18px 10px; display:flex; flex-direction:column; gap:18px; }
+  .row{ display:flex; max-width:100%; animation: rise .32s ease both; justify-content:flex-start; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  .row.user{ justify-content:flex-end; }
+
+  .bubble{
+    max-width:78%; padding:12px 15px; border-radius:15px; font-size:15px; line-height:1.75;
+    white-space:pre-wrap; word-wrap:break-word;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  }
+  .row.ai .bubble{ background:var(--card); border:1px solid var(--line); border-top-left-radius:4px; }
+  .row.ai .bubble.flash{ animation: bubble-glow 1.9s ease; }
+  @keyframes bubble-glow{
+    0%{ box-shadow:0 0 0 rgba(255,122,168,0); border-color: rgba(255,122,168,0.75); }
+    25%{ box-shadow:0 0 22px rgba(255,122,168,0.45); border-color: rgba(255,122,168,0.85); }
+    50%{ box-shadow:0 0 28px rgba(232,185,117,0.5); border-color: rgba(232,185,117,0.85); }
+    75%{ box-shadow:0 0 22px rgba(199,155,255,0.42); border-color: rgba(199,155,255,0.75); }
+    100%{ box-shadow:0 0 0 rgba(255,122,168,0); border-color: var(--line); }
+  }
+  .row.user .bubble{
+    background:linear-gradient(160deg, rgba(232,185,117,0.18), rgba(255,122,168,0.1));
+    border:1px solid rgba(232,185,117,0.25); border-top-right-radius:4px;
+    box-shadow: 0 4px 14px rgba(255,122,168,0.12);
+  }
+  .bubble img{ max-width:100%; border-radius:10px; margin-bottom:8px; display:block; }
+  .meta{ font-family:'Hind Siliguri',sans-serif; font-size:10px; color:var(--faint); margin-top:6px; }
+  .row.user .meta{ text-align:right; }
+  .error-bubble{ color:#e88a86; background:rgba(232,138,134,0.08); border-color:rgba(232,138,134,0.25) !important; }
+
+  .spinner{
+    width:22px;height:22px; border-radius:50%;
+    border:2.5px solid rgba(255,122,168,0.18); border-top-color:var(--rose);
+    animation: spin 0.8s linear infinite;
+  }
+
+  .thinking-wave{ display:flex; align-items:center; gap:4px; height:20px; padding:2px 4px; }
+  .thinking-wave span{
+    width:3.5px; height:100%; border-radius:3px;
+    background:linear-gradient(180deg, var(--rose), var(--gold));
+    animation: wave 0.9s ease-in-out infinite;
+    transform-origin:center;
+  }
+  .thinking-wave span:nth-child(1){ animation-delay:0s; }
+  .thinking-wave span:nth-child(2){ animation-delay:0.12s; }
+  .thinking-wave span:nth-child(3){ animation-delay:0.24s; }
+  .thinking-wave span:nth-child(4){ animation-delay:0.36s; }
+  .thinking-wave span:nth-child(5){ animation-delay:0.48s; }
+  @keyframes wave{
+    0%,100%{ transform:scaleY(0.3); opacity:0.55; }
+    50%{ transform:scaleY(1); opacity:1; }
+  }
+
+  .composer{
+    padding:12px 18px 20px; border-top:1px solid var(--line); flex-shrink:0;
+    background:rgba(22,12,21,0.6);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+  }
+  .attach-preview{
+    display:none; align-items:center; gap:8px; margin-bottom:8px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px 10px;
+  }
+  .attach-preview.show{ display:flex; }
+  .attach-preview img{ width:34px; height:34px; border-radius:6px; object-fit:cover; }
+  .attach-preview span{ font-size:12px; color:var(--muted); flex:1; }
+  .attach-preview button{ background:none; border:none; color:var(--faint); font-size:16px; cursor:pointer; }
+
+  .field-outer{
+    position:relative;
+    padding:1.6px;
+    border-radius:20px;
+    background:linear-gradient(120deg, var(--rose), var(--gold), rgba(255,122,168,0.4), var(--gold));
+    background-size:300% 300%;
+    animation: gradient-shift 5s ease infinite;
+  }
+  @keyframes gradient-shift{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+  .field{
+    display:flex; align-items:flex-end; gap:8px;
+    background:var(--card); border-radius:18.4px; padding:7px 7px 7px 8px;
+  }
+  .attach-btn{
+    width:36px;height:36px;border-radius:50%; border:none; background:none; color:var(--muted);
+    display:flex;align-items:center;justify-content:center; cursor:pointer; font-size:18px; flex-shrink:0;
+  }
+  .attach-btn:hover{ color:var(--gold); }
+  textarea#input{
+    flex:1; background:none; border:none; outline:none; resize:none; color:var(--cream);
+    font-family:'Hind Siliguri',sans-serif; font-size:15px; line-height:1.6; max-height:110px; padding:8px 0;
+  }
+  textarea#input::placeholder{ color:var(--faint); }
+  .send{
+    width:38px;height:38px;border-radius:50%;
+    background:linear-gradient(135deg, var(--rose), var(--gold));
+    border:none; color:#26121c; display:flex;align-items:center;justify-content:center;
+    cursor:pointer; flex-shrink:0; transition:transform .15s;
+    box-shadow: 0 0 0 rgba(255,122,168,0.4);
+  }
+  .send:not(:disabled){ animation: send-pulse 2.4s ease-in-out infinite; }
+  @keyframes send-pulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(255,122,168,0.35); }
+    50%{ box-shadow: 0 0 0 6px rgba(255,122,168,0); }
+  }
+  .send:active{ transform:scale(0.9); }
+  .send:disabled{ opacity:0.3; animation:none; }
+
+  ::-webkit-scrollbar{ width:6px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= SPLASH ================= -->
+  <div class="screen" id="splash">
+    <div class="photo-wrap">
+      <div class="ring"></div>
+      <img class="photo" src="https://cdn.phototourl.com/free/2026-08-25-7c678a7a-807d-4c9d-8b47-03fd7ec028b6.jpg" alt="">
+      <div class="hearts" id="hearts"></div>
+    </div>
+    <div class="splash-brand">RAKIBx78 <span>Ai</span></div>
+    <div class="load-wrap">
+      <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+      <div class="load-pct" id="load-pct">লোড হচ্ছে... 0%</div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <div class="screen" id="dashboard">
+    <div class="dash-header">
+      <div class="dash-logo">
+        <span class="word">RAKIBx78</span>
+        <span class="tag">Ai</span>
+      </div>
+      <button class="persona-btn" id="persona-toggle" title="পরিচয়">তু</button>
+    </div>
+
+    <div class="persona-panel" id="personabar">
+      <textarea id="persona-input" rows="2"></textarea>
+      <button id="save-persona">সেভ</button>
+    </div>
+
+    <div class="dash-body" id="dash-body">
+      <!-- chat cards injected here -->
+    </div>
+
+    <button class="fab" id="fab-new" title="নতুন চ্যাট">+</button>
+  </div>
+
+  <!-- ================= CHAT ================= -->
+  <div class="screen" id="chat">
+    <div class="chat-header">
+      <div class="back-btn-outer" title="মেনু">
+        <button class="back-btn" id="back-btn">←</button>
+      </div>
+      <div class="chat-header-info">
+        <h2 id="chat-title">RAKIBx78 Ai</h2>
+        <p>তোমার AI সঙ্গী</p>
+      </div>
+      <div class="orb" id="orb"></div>
+    </div>
+
+    <div class="stream" id="stream"></div>
+
+    <div class="composer">
+      <div class="attach-preview" id="attach-preview">
+        <img id="attach-thumb" src="" alt="">
+        <span>ছবি সংযুক্ত হয়েছে</span>
+        <button id="attach-remove">✕</button>
+      </div>
+      <div class="field-outer">
+        <div class="field">
+          <button class="attach-btn" id="attach-btn" title="ছবি যোগ করো">📎</button>
+          <textarea id="input" placeholder="কিছু লেখো..." rows="1"></textarea>
+          <button class="send" id="send-btn" disabled>↑</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" style="display:none;">
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+/* Note: obfuscation only stops casual view-source copying. Anyone using
+   browser DevTools -> Network tab will still see the key in the request URL,
+   since the browser itself must send it to Google. Real protection = restrict
+   the key by HTTP referrer in Google AI Studio to your published domain. */
+const _K = 'QVEuQWI4Uk42SVRzTTA3RktwdGFTb3ZKdE9pLXJ4X3lfaHRHOWY1S2V2c2lVQ3E5ZHZVMXc=';
+const API_KEY = atob(_K);
+const MODEL = 'gemini-3.6-flash';
+const DEFAULT_PERSONA = 'তুমি রাকিব, একজন বন্ধুত্বপূর্ণ ও সহায়ক সহকারী। সবসময় বাংলায়, সংক্ষেপে ও স্পষ্টভাবে উত্তর দাও। কেউ জিজ্ঞেস করলে বলবে তুমি রাকিব। তোমার সম্পর্কে কেউ জিজ্ঞেস করলে এই তথ্যগুলো ব্যবহার করবে: তোমার বাড়ি ব্রাহ্মণবাড়িয়া জেলার বাঞ্ছারামপুর উপজেলার পাইকারচরে। তুমি একজন শিক্ষার্থী, বাঞ্ছারামপুর সরকারি টেকনিক্যাল স্কুল অ্যান্ড কলেজে নবম শ্রেণিতে পড়ো। তোমার টিকটক আইডি Chocolates_umm_96।';
+const GREETING = 'আমি রাকিব, আমি কীভাবে সাহায্য করতে পারি?';
+
+/* ===================== STATE / STORAGE ===================== */
+let persona = localStorage.getItem('rx78_persona') || DEFAULT_PERSONA;
+let chats = JSON.parse(localStorage.getItem('rx78_chats') || '[]');
+let currentChatId = null;
+let sending = false;
+let pendingImage = null; // {mime, data(base64)}
+
+function saveChats(){ localStorage.setItem('rx78_chats', JSON.stringify(chats)); }
+function savePersona(){ localStorage.setItem('rx78_persona', persona); }
+
+/* ===================== SPLASH ===================== */
+const heartsWrap = document.getElementById('hearts');
+for(let i=0;i<10;i++){
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = '♥';
+  h.style.left = (20 + Math.random()*100) + 'px';
+  h.style.setProperty('--dx', (Math.random()*60-30)+'px');
+  h.style.setProperty('--rot', (Math.random()*40-20)+'deg');
+  h.style.animationDelay = (Math.random()*3.4) + 's';
+  h.style.color = Math.random() > 0.5 ? '#ff7aa8' : '#e8b975';
+  heartsWrap.appendChild(h);
+}
+
+const loadFill = document.getElementById('load-fill');
+const loadPct = document.getElementById('load-pct');
+let pct = 0;
+const loadTimer = setInterval(() => {
+  pct += Math.ceil(Math.random()*9)+2;
+  if(pct >= 100){
+    pct = 100;
+    clearInterval(loadTimer);
+    setTimeout(() => {
+      document.getElementById('splash').classList.add('hide');
+      renderDashboard();
+      openDefaultChat();
+    }, 350);
+  }
+  loadFill.style.width = pct + '%';
+  loadPct.textContent = 'লোড হচ্ছে... ' + pct + '%';
+}, 130);
+
+/* ===================== DASHBOARD ===================== */
+const dashBody = document.getElementById('dash-body');
+const personaToggle = document.getElementById('persona-toggle');
+const personabar = document.getElementById('personabar');
+const personaInput = document.getElementById('persona-input');
+personaInput.value = persona;
+
+personaToggle.addEventListener('click', () => personabar.classList.toggle('show'));
+document.getElementById('save-persona').addEventListener('click', () => {
+  const v = personaInput.value.trim();
+  if(v){ persona = v; savePersona(); }
+  personabar.classList.remove('show');
+});
+
+function timeAgo(ts){
+  const d = new Date(ts);
+  return d.toLocaleTimeString('bn-BD', {hour:'2-digit', minute:'2-digit'});
+}
+
+function renderDashboard(){
+  dashBody.innerHTML = '';
+  if(chats.length === 0){
+    dashBody.innerHTML = '<div class="empty-dash"><div class="mark">এখনও কোনো আলাপ নেই</div><p>নিচের + বাটনে চেপে RAKIBx78 Ai-এর সাথে প্রথম কথোপকথন শুরু করো।</p></div>';
+    return;
+  }
+  const sorted = [...chats].sort((a,b) => b.updatedAt - a.updatedAt);
+  const textChats = sorted.filter(c => c.type !== 'image');
+  const imageChats = sorted.filter(c => c.type === 'image');
+
+  if(textChats.length){
+    dashBody.appendChild(sectionLabel('চ্যাট'));
+    textChats.forEach(c => dashBody.appendChild(chatCard(c)));
+  }
+  if(imageChats.length){
+    dashBody.appendChild(sectionLabel('ছবি এডিট হিস্ট্রি'));
+    imageChats.forEach(c => dashBody.appendChild(chatCard(c)));
+  }
+}
+
+function sectionLabel(text){
+  const el = document.createElement('div');
+  el.className = 'section-label';
+  el.textContent = text;
+  return el;
+}
+
+function chatCard(c){
+  const last = c.messages[c.messages.length-1];
+  const card = document.createElement('div');
+  card.className = 'chat-card';
+  card.innerHTML = `
+    <div class="chat-avatar">${c.type === 'image' ? '🖼' : 'আ'}</div>
+    <div class="chat-info">
+      <div class="chat-title">${escapeHtml(c.title)}</div>
+      <div class="chat-preview">${escapeHtml(last ? last.text.slice(0,40) : '')}</div>
+    </div>
+    <div class="chat-time">${timeAgo(c.updatedAt)}</div>
+  `;
+  card.addEventListener('click', () => openChat(c.id));
+  return card;
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+document.getElementById('fab-new').addEventListener('click', () => {
+  createNewChat();
+});
+
+function createNewChat(){
+  const chat = {
+    id: 'c_' + Date.now(),
+    title: 'নতুন চ্যাট',
+    type: 'text',
+    history: [],
+    messages: [{ role:'ai', text: GREETING, time: Date.now() }],
+    updatedAt: Date.now()
+  };
+  chats.push(chat);
+  saveChats();
+  openChat(chat.id);
+  return chat;
+}
+
+function openDefaultChat(){
+  if(chats.length === 0){
+    createNewChat();
+  } else {
+    const latest = [...chats].sort((a,b) => b.updatedAt - a.updatedAt)[0];
+    openChat(latest.id);
+  }
+}
+
+/* ===================== CHAT SCREEN ===================== */
+const chatScreen = document.getElementById('chat');
+const stream = document.getElementById('stream');
+const chatTitleEl = document.getElementById('chat-title');
+const orb = document.getElementById('orb');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send-btn');
+const attachBtn = document.getElementById('attach-btn');
+const fileInput = document.getElementById('file-input');
+const attachPreview = document.getElementById('attach-preview');
+const attachThumb = document.getElementById('attach-thumb');
+
+document.getElementById('back-btn').addEventListener('click', closeChat);
+document.getElementById('attach-remove').addEventListener('click', () => {
+  pendingImage = null;
+  attachPreview.classList.remove('show');
+  fileInput.value = '';
+});
+
+attachBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const result = reader.result;
+    const base64 = result.split(',')[1];
+    pendingImage = { mime: f.type, data: base64 };
+    attachThumb.src = result;
+    attachPreview.classList.add('show');
+  };
+  reader.readAsDataURL(f);
+});
+
+function openChat(id){
+  currentChatId = id;
+  const c = chats.find(x => x.id === id);
+  chatTitleEl.textContent = 'RAKIBx78 Ai';
+  renderStream(c);
+  chatScreen.classList.add('open');
+  setTimeout(() => input.focus(), 300);
+}
+function closeChat(){
+  chatScreen.classList.remove('open');
+  pendingImage = null;
+  attachPreview.classList.remove('show');
+  fileInput.value = '';
+  renderDashboard();
+}
+
+function renderStream(c){
+  stream.innerHTML = '';
+  c.messages.forEach(m => appendBubble(m.role, m.text, m.image, false));
+  stream.scrollTop = stream.scrollHeight;
+}
+
+function appendBubble(role, text, imageDataUrl, animate){
+  const row = document.createElement('div');
+  row.className = 'row ' + (role === 'user' ? 'user' : 'ai');
+  if(animate === false) row.style.animation = 'none';
+  const col = document.createElement('div');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if(imageDataUrl){
+    const img = document.createElement('img');
+    img.src = imageDataUrl;
+    bubble.appendChild(img);
+  }
+  const textNode = document.createElement('div');
+  textNode.textContent = text;
+  bubble.appendChild(textNode);
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = new Date().toLocaleTimeString('bn-BD', {hour:'2-digit', minute:'2-digit'});
+  col.appendChild(bubble);
+  col.appendChild(meta);
+  row.appendChild(col);
+  stream.appendChild(row);
+  stream.scrollTop = stream.scrollHeight;
+  return bubble;
+}
+
+function addTyping(){
+  const row = document.createElement('div');
+  row.className = 'row ai';
+  row.id = 'typing-row';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.style.display = 'flex';
+  bubble.style.alignItems = 'center';
+  bubble.innerHTML = '<div class="thinking-wave"><span></span><span></span><span></span><span></span><span></span></div>';
+  row.appendChild(bubble);
+  stream.appendChild(row);
+  stream.scrollTop = stream.scrollHeight;
+}
+function removeTyping(){
+  const t = document.getElementById('typing-row');
+  if(t) t.remove();
+}
+
+function updateSendState(){
+  sendBtn.disabled = sending || (!input.value.trim() && !pendingImage);
+}
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 110) + 'px';
+  updateSendState();
+});
+input.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); trySend(); }
+});
+sendBtn.addEventListener('click', trySend);
+
+async function trySend(){
+  const text = input.value.trim();
+  if((!text && !pendingImage) || sending) return;
+
+  sending = true;
+  updateSendState();
+
+  try{
+    const c = chats.find(x => x.id === currentChatId);
+    if(!c) throw new Error('চ্যাট খুঁজে পাওয়া যায়নি, দয়া করে নতুন চ্যাট শুরু করো।');
+
+    const imgDataUrl = pendingImage ? ('data:' + pendingImage.mime + ';base64,' + pendingImage.data) : null;
+    appendBubble('user', text, imgDataUrl);
+    c.messages.push({ role:'user', text, image: imgDataUrl, time: Date.now() });
+
+    const userParts = [];
+    if(text) userParts.push({ text });
+    if(pendingImage){
+      userParts.push({ inline_data: { mime_type: pendingImage.mime, data: pendingImage.data } });
+      if(c.type !== 'image'){ c.type = 'image'; }
+    }
+    c.history.push({ role:'user', parts: userParts });
+
+    if(c.title === 'নতুন চ্যাট' && text){
+      c.title = text.slice(0, 28);
+    }
+
+    input.value = '';
+    input.style.height = 'auto';
+    pendingImage = null;
+    attachPreview.classList.remove('show');
+    fileInput.value = '';
+
+    orb.classList.add('thinking');
+    addTyping();
+
+    const res = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent?key=' + encodeURIComponent(API_KEY),
+      {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: persona }] },
+          contents: c.history
+        })
+      }
+    );
+    const data = await res.json();
+    removeTyping();
+
+    if(!res.ok){
+      const msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+      const b = appendBubble('ai', 'সমস্যা হয়েছে: ' + msg);
+      b.classList.add('error-bubble');
+    } else {
+      const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      if(reply){
+        const b = appendBubble('ai', reply);
+        b.classList.add('flash');
+        c.history.push({ role:'model', parts:[{ text: reply }] });
+        c.messages.push({ role:'ai', text: reply, time: Date.now() });
+      } else {
+        const b = appendBubble('ai', 'কোনো উত্তর পাওয়া যায়নি, আবার চেষ্টা করো।');
+        b.classList.add('error-bubble');
+      }
+    }
+
+    c.updatedAt = Date.now();
+    saveChats();
+  } catch(err){
+    removeTyping();
+    const b = appendBubble('ai', 'সমস্যা হয়েছে: ' + (err && err.message ? err.message : String(err)));
+    b.classList.add('error-bubble');
+  } finally {
+    orb.classList.remove('thinking');
+    sending = false;
+    updateSendState();
+    input.focus();
+  }
+}
+
+/* ===================== BLOCK PULL-TO-REFRESH ===================== */
+function preventPTR(el){
+  let startY = 0, tracking = false;
+  el.addEventListener('touchstart', e => { startY = e.touches[0].clientY; tracking = true; }, { passive:true });
+  el.addEventListener('touchmove', e => {
+    if(!tracking) return;
+    const dy = e.touches[0].clientY - startY;
+    if(el.scrollTop <= 0 && dy > 0){ e.preventDefault(); }
+  }, { passive:false });
+}
+preventPTR(stream);
+preventPTR(dashBody);
+document.addEventListener('touchmove', function(e){
+  if(!e.target.closest('.stream, .dash-body')){ e.preventDefault(); }
+}, { passive:false });
+</script>
+
+</body>
+</html>
